@@ -215,8 +215,6 @@ const VIZS = [DiscoverViz, ArchitectViz, BuildViz, ShipViz] as const;
 export default function Process() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
-  // 0 = collapsed (T and B touching), 1 = fully open
-  const [expandProgress, setExpandProgress] = useState(0);
   const lenis = useLenisContext();
 
   // 180vh per step gives plenty of scroll room before advancing
@@ -232,14 +230,8 @@ export default function Process() {
       const totalScroll = el.offsetHeight - window.innerHeight;
       const scrolled = -rect.top;
       const progress = Math.max(0, Math.min(1, scrolled / totalScroll));
-      const rawStep = progress * STEPS.length;
-      const step = Math.min(Math.floor(rawStep), STEPS.length - 1);
-      // 0..1 fraction within the current step's scroll window
-      const stepFrac = rawStep - step;
-      // Reveal completes over the first 35% of each step's scroll range
-      const revealProgress = Math.min(stepFrac / 0.35, 1);
+      const step = Math.min(Math.floor(progress * STEPS.length), STEPS.length - 1);
       setActiveStep(step);
-      setExpandProgress(revealProgress);
     };
     l.on('scroll', handler);
     return () => l.off('scroll', handler);
@@ -436,18 +428,16 @@ export default function Process() {
                 </span>
               </div>
 
-              {/* SVG area — accordion: maxHeight expands from 0 as user scrolls */}
+              {/* SVG area — re-mounts on step change, triggering fade-in animation */}
               <div
+                key={activeStep}
+                className="viz-change"
                 style={{
-                  maxHeight: `${expandProgress * 320}px`,
-                  overflow: 'hidden',
-                  transition: 'max-height 0.06s linear',
+                  padding: '1.5rem',
                   background: 'rgba(255,255,255,0.01)',
                 }}
               >
-                <div style={{ padding: '1.5rem' }}>
-                  <VizComponent />
-                </div>
+                <VizComponent />
               </div>
 
               {/* Card bottom bar */}
