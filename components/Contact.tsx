@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
 
 const CONTACT_OPTIONS = [
@@ -38,22 +38,56 @@ function ContactCard({
   external,
 }: typeof CONTACT_OPTIONS[number]) {
   const [hovered, setHovered] = useState(false);
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const tiltRef = useRef({ tx: 0, ty: 0, rafId: 0 });
+
+  function onTilt(e: React.MouseEvent<HTMLAnchorElement>) {
+    const el = cardRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const t = tiltRef.current;
+    t.tx = (e.clientX - r.left) / r.width - 0.5;
+    t.ty = (e.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(t.rafId);
+    el.style.transform = `perspective(800px) rotateX(${-t.ty * 8}deg) rotateY(${t.tx * 8}deg)`;
+  }
+
+  function onTiltEnd() {
+    const el = cardRef.current;
+    if (!el) return;
+    const t = tiltRef.current;
+    cancelAnimationFrame(t.rafId);
+    function reset() {
+      t.tx *= 0.85;
+      t.ty *= 0.85;
+      el!.style.transform = `perspective(800px) rotateX(${-t.ty * 8}deg) rotateY(${t.tx * 8}deg)`;
+      if (Math.abs(t.tx) > 0.001 || Math.abs(t.ty) > 0.001) {
+        t.rafId = requestAnimationFrame(reset);
+      } else {
+        el!.style.transform = '';
+      }
+    }
+    t.rafId = requestAnimationFrame(reset);
+  }
 
   return (
     <a
+      ref={cardRef}
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseLeave={() => { setHovered(false); onTiltEnd(); }}
+      onMouseMove={onTilt}
+      className="tilt-card"
       style={{
         display: 'flex',
         flexDirection: 'column',
         gap: '0.85rem',
         padding: '1.75rem',
-        border: `0.5px solid ${hovered ? 'rgba(93,202,165,0.45)' : 'var(--hairline)'}`,
+        border: `0.5px solid ${hovered ? 'rgba(61,221,170,0.45)' : 'var(--hairline)'}`,
         borderRadius: '6px',
-        background: hovered ? 'rgba(93,202,165,0.04)' : 'rgba(255,255,255,0.02)',
+        background: hovered ? 'rgba(61,221,170,0.08)' : 'rgba(255,255,255,0.05)',
         textDecoration: 'none',
         transition: 'border-color 0.3s ease, background 0.3s ease',
         position: 'relative',
@@ -71,7 +105,7 @@ function ContactCard({
           right: 0,
           height: '1px',
           background: hovered
-            ? 'linear-gradient(90deg, transparent, rgba(93,202,165,0.65), transparent)'
+            ? 'linear-gradient(90deg, transparent, rgba(61,221,170,0.65), transparent)'
             : 'transparent',
           transition: 'background 0.3s ease',
         }}
@@ -95,7 +129,7 @@ function ContactCard({
         </span>
         <span
           style={{
-            color: hovered ? 'var(--accent)' : 'rgba(255,255,255,0.2)',
+            color: hovered ? 'var(--accent)' : 'rgba(255,255,255,0.45)',
             transition: 'color 0.3s ease',
             fontSize: '1.1rem',
             lineHeight: 1,
@@ -119,8 +153,9 @@ function ContactCard({
         style={{
           fontFamily: 'var(--font-heading)',
           fontSize: '0.82rem',
-          color: 'var(--text-muted)',
+          color: 'var(--text-primary)',
           lineHeight: 1.6,
+          opacity: 0.7,
         }}
       >
         {desc}
@@ -130,9 +165,10 @@ function ContactCard({
 }
 
 export default function Contact() {
-  const headlineRef = useReveal<HTMLDivElement>();
+  const labelRef = useReveal<HTMLDivElement>();
+  const h2Ref = useReveal<HTMLDivElement>();
+  const paraRef = useReveal<HTMLDivElement>();
   const cardsRef = useReveal<HTMLDivElement>();
-
   return (
     <section
       id="contact"
@@ -144,9 +180,8 @@ export default function Contact() {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        borderTop: '0.5px solid var(--hairline)',
         overflow: 'hidden',
-        padding: '7rem 2.5rem',
+        padding: 'clamp(4rem, 8vw, 7rem) clamp(1.25rem, 5vw, 2.5rem)',
         width: '100%',
       }}
     >
@@ -158,40 +193,49 @@ export default function Contact() {
           textAlign: 'center',
         }}
       >
-        {/* Headline block */}
-        <div ref={headlineRef} className="reveal-up">
-          <div
-            className="section-label"
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.65rem',
-              color: 'var(--text-muted)',
-              marginBottom: '1.5rem',
-            }}
-          >
-            GET IN TOUCH
+        {/* Section label */}
+        <div
+          ref={labelRef}
+          className="reveal-up section-label"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.65rem',
+            color: 'var(--accent)',
+            marginBottom: '1.5rem',
+          }}
+        >
+          GET IN TOUCH
+        </div>
+
+        {/* Headline — line-wipe reveal */}
+        <div
+          ref={h2Ref}
+          className="lines-container"
+          style={{
+            marginBottom: '1.5rem',
+            fontFamily: 'var(--font-heading)',
+            fontSize: 'clamp(2.75rem, 6vw, 5.5rem)',
+            fontWeight: 700,
+            letterSpacing: '-0.03em',
+            lineHeight: 1.05,
+          }}
+        >
+          <div className="line-wrap">
+            <span className="line-inner grad-text">Let&apos;s build something.</span>
           </div>
-          <h2
-            className="grad-text"
-            style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(2.5rem, 6vw, 5rem)',
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-              lineHeight: 1.1,
-              marginBottom: '1.25rem',
-            }}
-          >
-            Let&apos;s build something.
-          </h2>
+        </div>
+
+        {/* Subtext */}
+        <div ref={paraRef} className="reveal-up delay-1" style={{ marginBottom: '3.5rem' }}>
           <p
             style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: '1rem',
-              color: 'var(--text-muted)',
+              fontSize: '1.1rem',
+              color: 'var(--text-primary)',
               lineHeight: 1.75,
-              maxWidth: '440px',
-              margin: '0 auto 3.5rem',
+              maxWidth: '460px',
+              margin: '0 auto',
+              opacity: 0.85,
             }}
           >
             Whether it&apos;s a product idea, a technical challenge, or a partnership — we&apos;d love to hear from you.

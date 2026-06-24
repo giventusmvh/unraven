@@ -1,6 +1,9 @@
 import GridBackground from '@/components/GridBackground';
 import GlowLayer from '@/components/GlowLayer';
+import ScrollBackground from '@/components/ScrollBackground';
+import ProgressBar from '@/components/ProgressBar';
 import DraggableLogo from '@/components/DraggableLogo';
+import Cursor from '@/components/Cursor';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Marquee from '@/components/Marquee';
@@ -17,6 +20,9 @@ export default function Home() {
     <>
       <GridBackground />
       <GlowLayer />
+      <ScrollBackground />
+      <ProgressBar />
+      <Cursor />
       <DraggableLogo />
       <Navbar />
       <main style={{ position: 'relative', zIndex: 10 }}>

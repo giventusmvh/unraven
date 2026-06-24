@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0E0E0E;
-  --accent: #5DCAA5;
+  --bg: #121212;
+  --accent: #3DDDAA;
   --text-primary: #F0EDE8;
-  --text-muted: rgba(240,237,232,0.6);
-  --hairline: #1A1A1A;
-  --font-heading: var(--font-space-grotesk), sans-serif;
+  --text-muted: rgba(240,237,232,0.78);
+  --hairline: rgba(61,221,170,0.35);
+  --font-heading: var(--font-inter), sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
@@ -20,7 +20,7 @@
 
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(93,202,165,0.06) 0%, #0E0E0E 55%);
+  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(61,221,170,0.18) 0%, #121212 55%);
   background-attachment: scroll;
   color: var(--text-primary);
   font-family: var(--font-heading);
@@ -116,19 +116,197 @@ body {
 }
 .reveal-scale.in-view { opacity: 1; transform: scale(1); }
 
+.reveal-right {
+  opacity: 0;
+  transform: translateY(24px) translateX(20px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-right.in-view { opacity: 1; transform: translateY(0) translateX(0); }
+
 .delay-1 { transition-delay: 0.1s; }
 .delay-2 { transition-delay: 0.2s; }
 .delay-3 { transition-delay: 0.3s; }
 .delay-4 { transition-delay: 0.4s; }
 
+/* Custom cursor — hide native on pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  body, a, button, [data-cursor] { cursor: none; }
+}
+
+/* Line-wipe text reveal */
+.lines-container { display: block; }
+.line-wrap {
+  overflow: hidden;
+  display: block;
+  padding-bottom: 0.28em;
+  margin-bottom: -0.28em;
+}
+.line-inner {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lines-container.in-view .line-inner { transform: translateY(0); }
+.lines-container.in-view .line-wrap:nth-child(2) .line-inner { transition-delay: 0.1s; }
+.lines-container.in-view .line-wrap:nth-child(3) .line-inner { transition-delay: 0.2s; }
+
+/* Card 3D tilt */
+.tilt-card { will-change: transform; }
+
+/* ── Layout classes (desktop defaults, mobile overrides below) ── */
+
+/* Stats 2-row layout */
+.stats-flex { display: flex; gap: 0; align-items: center; }
+.stat-col   { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 1rem 0; }
+.stat-col + .stat-col { border-left: 0.5px solid var(--hairline); }
+
+/* Services row 3-col grid */
+.services-row-inner {
+  padding: 3.5rem 1rem 3.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 2.5rem;
+  align-items: flex-start;
+  position: relative;
+}
+
+/* Process sticky panel */
+.process-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.process-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: center;
+}
+
+/* Portfolio horizontal track */
+.portfolio-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.portfolio-track {
+  display: flex;
+  gap: 1.5rem;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+  padding-bottom: 3.5rem;
+  flex: 1;
+  align-items: stretch;
+  will-change: transform;
+}
+.portfolio-card {
+  flex-shrink: 0;
+  width: clamp(340px, 62vw, 760px);
+}
+
+/* About editorial split */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 5rem;
+  align-items: flex-start;
+}
+
+/* Footer 3-col grid */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3.5rem;
+}
+
+/* Hamburger — hidden on desktop */
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0.5px solid rgba(61,221,170,0.35);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.hamburger:hover { border-color: rgba(61,221,170,0.65); background: rgba(61,221,170,0.08); }
+
+/* Hero headline — size controlled via class so mobile can override */
+.hero-headline { font-size: clamp(2.4rem, 9vw, 8.5rem); }
+
+/* Headline word — inline on desktop, block on mobile */
+.headline-word { display: inline-block; }
+
+/* Mobile menu overlay */
+.mobile-menu-overlay {
+  position: fixed;
+  top: 86px;
+  left: 1rem;
+  right: 1rem;
+  background: rgba(10,10,10,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 0.5px solid rgba(61,221,170,0.35);
+  border-radius: 10px;
+  z-index: 99;
+  overflow: hidden;
+  transform-origin: top center;
+  animation: menuOpen 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes menuOpen {
+  from { opacity: 0; transform: scaleY(0.92) translateY(-8px); }
+  to   { opacity: 1; transform: scaleY(1)    translateY(0); }
+}
+
+/* ── Mobile overrides ── */
 @media (max-width: 768px) {
   .two-col {
     flex-direction: column !important;
     align-items: flex-start !important;
   }
-  .nav-links {
-    display: none !important;
+  .nav-links { display: none !important; }
+
+  /* Navbar: tighter pill, show hamburger, hide desktop items */
+  .nav-pill {
+    width: calc(100% - 2rem) !important;
+    padding: 0 1.25rem !important;
   }
+  .hamburger { display: flex; }
+  .nav-cta { display: none; }
+  .hero-headline { font-size: clamp(3.2rem, 16vw, 8.5rem); }
+  .headline-word { display: block; }
+
+  /* Stats: 2×2 grid */
+  .stats-flex { flex-wrap: wrap; }
+  .stat-col { flex: 0 0 50%; }
+  .stat-col + .stat-col { border-left: none; }
+  .stat-col:nth-child(2n) { border-left: 0.5px solid var(--hairline); }
+  .stat-col:nth-child(n+3) { border-top: 0.5px solid var(--hairline); }
+
+  /* Services row: hide metric column, tighter grid */
+  .services-row-inner {
+    grid-template-columns: 56px 1fr;
+    gap: 1rem 1rem;
+    padding: 2rem 1rem;
+  }
+  .services-row-metric { display: none; }
   .services-row {
     grid-template-columns: 3.5rem 1fr !important;
   }
@@ -136,15 +314,28 @@ body {
     grid-column: 1 / -1;
     padding-top: 0 !important;
   }
-  .services-bento {
-    grid-template-columns: 1fr !important;
-  }
-  /* Override inline gridColumn/gridRow so all cards stack on mobile.
-     !important in stylesheet beats inline styles per CSS cascade. */
+  .services-bento { grid-template-columns: 1fr !important; }
   .services-bento > * {
     grid-column: 1 !important;
     grid-row: auto !important;
   }
+
+  /* Process: show mobile layout (controlled by JS isMobile) */
+  .process-sticky { position: static; height: auto; }
+  .process-grid { grid-template-columns: 1fr; gap: 2rem; padding: 0 1.25rem; }
+
+  /* Portfolio: vertical cards (controlled by JS isMobile) */
+  .portfolio-sticky { position: static; height: auto; overflow: visible; }
+  .portfolio-track { flex-direction: column; padding-bottom: 2rem; }
+  .portfolio-card { width: 100%; }
+
+  /* About split → stack */
+  .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  /* Three-column layouts */
   .three-col { grid-template-columns: 1fr !important; }
   .contact-grid { grid-template-columns: 1fr !important; }
+
+  /* Footer: single column */
+  .footer-grid { grid-template-columns: 1fr; gap: 2rem; margin-bottom: 2rem; }
 }

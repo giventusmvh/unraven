@@ -1,0 +1,80 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link "Unraven & Co." [ref=e3] [cursor=pointer]:
+      - /url: "#"
+    - generic [ref=e4]:
+      - link "Work" [ref=e5] [cursor=pointer]:
+        - /url: "#work"
+      - link "Services" [ref=e6] [cursor=pointer]:
+        - /url: "#services"
+      - link "About" [ref=e7] [cursor=pointer]:
+        - /url: "#about"
+      - link "Get in touch →" [ref=e8] [cursor=pointer]:
+        - /url: "#contact"
+  - main [ref=e9]:
+    - generic [ref=e11]:
+      - generic [ref=e12]: SOFTWARE HOUSE
+      - heading "Unraveling" [level=1] [ref=e13]: Unraveling
+      - paragraph [ref=e15]: We build precise, scalable software for organizations that demand excellence. No noise. No fluff. Just engineering that works.
+      - generic [ref=e16]:
+        - link "See our work" [ref=e17] [cursor=pointer]:
+          - /url: "#work"
+        - link "hello@unraven.co →" [ref=e18] [cursor=pointer]:
+          - /url: mailto:hello@unraven.co
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - generic [ref=e22]: ABOUT
+        - paragraph [ref=e23]:
+          - text: "Unraven & Co. is a software house built on a single principle: complexity is a problem to be solved, not managed."
+          - text: The raven — a symbol of intelligence and pattern recognition — guides our philosophy. We see through the noise, identify the signal, and engineer with deliberate precision. We partner with organizations that are serious about technology.
+      - generic [ref=e24]:
+        - generic [ref=e25]: WHY US
+        - list [ref=e26]:
+          - listitem [ref=e27]:
+            - generic [ref=e28]: —
+            - generic [ref=e29]:
+              - generic [ref=e30]: Surgical precision
+              - generic [ref=e31]: We treat every codebase as a living system — nothing ships until it earns its place.
+          - listitem [ref=e32]:
+            - generic [ref=e33]: —
+            - generic [ref=e34]:
+              - generic [ref=e35]: Full-lifecycle ownership
+              - generic [ref=e36]: From architecture to deployment and beyond, we own outcomes, not just deliverables.
+          - listitem [ref=e37]:
+            - generic [ref=e38]: —
+            - generic [ref=e39]:
+              - generic [ref=e40]: AI-native by design
+              - generic [ref=e41]: We integrate intelligence at the architecture layer, not as an afterthought.
+    - generic [ref=e43]:
+      - generic [ref=e44]: WHAT WE DO
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]: "01"
+          - generic [ref=e48]: Enterprise Software Development
+          - generic [ref=e49]: Robust, scalable systems architected for growth. From greenfield builds to legacy modernization, we handle the full engineering lifecycle.
+        - generic [ref=e50]:
+          - generic [ref=e51]: "02"
+          - generic [ref=e52]: Web & Mobile Application Engineering
+          - generic [ref=e53]: Precision-crafted digital products across web and native mobile platforms. Built for performance, designed for humans.
+        - generic [ref=e54]:
+          - generic [ref=e55]: "03"
+          - generic [ref=e56]: Technology & AI Consultation
+          - generic [ref=e57]: Strategic guidance on technology adoption and AI integration. We help organizations make decisions that compound over time.
+    - generic [ref=e59]:
+      - generic [ref=e60]: OUR WORK
+      - generic [ref=e63]: Case studies coming soon
+    - generic [ref=e65]:
+      - generic [ref=e66]:
+        - generic [ref=e67]: GET IN TOUCH
+        - heading "Let's build something." [level=2] [ref=e68]:
+          - text: Let's build
+          - text: something.
+      - generic [ref=e69]:
+        - link "hello@unraven.co" [ref=e70] [cursor=pointer]:
+          - /url: mailto:hello@unraven.co
+        - generic [ref=e71]: We respond within 24 hours.
+  - contentinfo [ref=e72]:
+    - generic [ref=e73]: © 2026 Unraven & Co.
+    - link "hello@unraven.co" [ref=e74] [cursor=pointer]:
+      - /url: mailto:hello@unraven.co
+  - alert [ref=e75]

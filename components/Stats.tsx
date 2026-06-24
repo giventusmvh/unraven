@@ -9,6 +9,8 @@ const STATS = [
   { value: 24, suffix: 'h', label: 'Response time' },
 ] as const;
 
+const DIGITS = '0123456789';
+
 function useCountUp(target: number, duration = 1.4, active: boolean) {
   const [count, setCount] = useState(0);
 
@@ -28,6 +30,10 @@ function useCountUp(target: number, duration = 1.4, active: boolean) {
   return count;
 }
 
+function randomDigits(length: number): string {
+  return Array.from({ length }, () => DIGITS[Math.floor(Math.random() * DIGITS.length)]).join('');
+}
+
 function StatItem({
   value,
   suffix,
@@ -42,6 +48,29 @@ function StatItem({
   delay: number;
 }) {
   const count = useCountUp(value, 1.4, active);
+  const [scrambled, setScrambled] = useState<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    const digitCount = String(value).length;
+    let frame = 0;
+    const total = 12;
+    timerRef.current = setInterval(() => {
+      frame++;
+      setScrambled(randomDigits(digitCount));
+      if (frame >= total) {
+        clearInterval(timerRef.current!);
+        timerRef.current = null;
+        setScrambled(null);
+      }
+    }, 30);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [active, value]);
+
+  const display = scrambled !== null ? scrambled + suffix : count + suffix;
 
   return (
     <motion.div
@@ -59,9 +88,10 @@ function StatItem({
           letterSpacing: '-0.04em',
           lineHeight: 1,
           marginBottom: '0.5rem',
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {count}{suffix}
+        {display}
       </div>
       <div
         style={{
@@ -104,32 +134,17 @@ export default function Stats() {
       style={{
         position: 'relative',
         zIndex: 10,
-        padding: '6rem 2.5rem',
-        borderTop: '0.5px solid var(--hairline)',
-        borderBottom: '0.5px solid var(--hairline)',
+        padding: 'clamp(3rem, 8vw, 6rem) 1.5rem',
         maxWidth: '1100px',
         margin: '0 auto',
         width: '100%',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          gap: 0,
-          alignItems: 'center',
-        }}
-      >
+      <div className="stats-flex">
         {STATS.map(({ value, suffix, label }, i) => (
           <div
             key={label}
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              borderLeft: i > 0 ? '0.5px solid var(--hairline)' : 'none',
-              padding: '1rem 0',
-            }}
+            className="stat-col"
           >
             <StatItem
               value={value}

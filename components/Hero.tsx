@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { useLenisContext } from "@/components/SmoothScroll";
 
 const HEADLINE = "Unraveling Complexity";
+const HEADLINE_WORDS = HEADLINE.split(" "); // ["Unraveling", "Complexity"]
 const HEADLINE_CHARS = HEADLINE.split("");
 // 0–1 fraction across word width. 0.5 = center clear (default).
 const DEFAULT_FOCUS = 0.5;
@@ -32,12 +33,20 @@ function charBlur(charPos: number, focusPos: number): number {
 export default function Hero() {
   const [wordVisible, setWordVisible] = useState(false);
   const [focusPos, setFocusPos] = useState(DEFAULT_FOCUS);
+  const [isMobile, setIsMobile] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const rafRef = useRef<number | null>(null);
   const pendingFocusRef = useRef<number>(DEFAULT_FOCUS);
   const lenis = useLenisContext();
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   // Initial headline reveal
   useEffect(() => {
@@ -60,7 +69,7 @@ export default function Hero() {
 
   function onSectionMouseMove(e: React.MouseEvent<HTMLElement>) {
     if (spotlightRef.current) {
-      spotlightRef.current.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(93,202,165,0.06), transparent 70%)`;
+      spotlightRef.current.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(61,221,170,0.10), transparent 70%)`;
     }
   }
 
@@ -75,7 +84,10 @@ export default function Hero() {
     const el = headlineRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    pendingFocusRef.current = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    pendingFocusRef.current = Math.max(
+      0,
+      Math.min(1, (e.clientX - rect.left) / rect.width),
+    );
     if (rafRef.current === null) {
       rafRef.current = requestAnimationFrame(() => {
         setFocusPos(pendingFocusRef.current);
@@ -116,7 +128,8 @@ export default function Hero() {
           position: "absolute",
           width: "clamp(250px, 35vw, 420px)",
           height: "clamp(250px, 35vw, 420px)",
-          background: "radial-gradient(circle, rgba(93,202,165,0.06) 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, rgba(61,221,170,0.12) 0%, transparent 70%)",
           top: "15%",
           left: "8%",
           animation: "morphBlob 11s ease-in-out infinite",
@@ -129,7 +142,8 @@ export default function Hero() {
           position: "absolute",
           width: "clamp(200px, 28vw, 360px)",
           height: "clamp(200px, 28vw, 360px)",
-          background: "radial-gradient(circle, rgba(93,202,165,0.04) 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, rgba(61,221,170,0.09) 0%, transparent 70%)",
           bottom: "18%",
           right: "10%",
           animation: "morphBlob 14s ease-in-out infinite reverse",
@@ -140,7 +154,12 @@ export default function Hero() {
       {/* Mouse spotlight overlay */}
       <div
         ref={spotlightRef}
-        style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 5 }}
+        style={{
+          position: "fixed",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 5,
+        }}
       />
 
       {/* Parallax content wrapper */}
@@ -149,39 +168,60 @@ export default function Hero() {
           variants={container}
           initial="hidden"
           animate="show"
-          style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
         >
           {/* Depth-of-field headline — one line */}
           <h1
             ref={headlineRef}
             onMouseMove={onH1MouseMove}
             onMouseLeave={onH1MouseLeave}
+            className="hero-headline"
             style={{
               fontFamily: "var(--font-heading)",
-              fontSize: "clamp(3rem, 9vw, 8.5rem)",
               fontWeight: 700,
-              lineHeight: 1.02,
+              lineHeight: 1.08,
               letterSpacing: "-0.04em",
               marginBottom: "2.5rem",
               cursor: "default",
-              whiteSpace: "nowrap",
             }}
           >
-            <span className={`word${wordVisible ? " visible" : ""}`}>
-              {HEADLINE_CHARS.map((char, i) => {
-                const charPos = i / (HEADLINE_CHARS.length - 1);
-                const blur = charBlur(charPos, focusPos);
+            <span
+              className={`word${wordVisible ? " visible" : ""}`}
+              style={{ display: "block", textAlign: "center" }}
+            >
+              {HEADLINE_WORDS.map((word, wi) => {
+                const wordStart = wi === 0 ? 0 : HEADLINE_WORDS[0].length + 1;
                 return (
-                  <span
-                    key={i}
-                    className="grad-text"
-                    style={{
-                      display: "inline",
-                      filter: `blur(${blur.toFixed(2)}px)`,
-                      transition: "filter 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
-                    }}
-                  >
-                    {char === " " ? " " : char}
+                  <span key={wi} className="headline-word">
+                    {word.split("").map((char, ci) => {
+                      const globalIndex = wordStart + ci;
+                      const charPos = globalIndex / (HEADLINE_CHARS.length - 1);
+                      const blur = isMobile ? 0 : charBlur(charPos, focusPos);
+                      return (
+                        <span
+                          key={ci}
+                          className="grad-text"
+                          style={{
+                            display: "inline",
+                            filter:
+                              blur > 0
+                                ? `blur(${blur.toFixed(2)}px)`
+                                : undefined,
+                            transition:
+                              "filter 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+                          }}
+                        >
+                          {char}
+                        </span>
+                      );
+                    })}
+                    {wi < HEADLINE_WORDS.length - 1 && (
+                      <span style={{ display: "inline" }}>&nbsp;</span>
+                    )}
                   </span>
                 );
               })}
@@ -209,7 +249,12 @@ export default function Hero() {
 
           <motion.div
             variants={item}
-            style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}
+            style={{
+              display: "flex",
+              gap: "1rem",
+              flexWrap: "wrap",
+              justifyContent: "center",
+            }}
           >
             <a
               href="#work"
@@ -217,7 +262,7 @@ export default function Hero() {
                 fontFamily: "var(--font-heading)",
                 fontSize: "0.9rem",
                 fontWeight: 500,
-                color: "#0E0E0E",
+                color: "#121212",
                 backgroundColor: "var(--accent)",
                 borderRadius: "4px",
                 padding: "0.625rem 1.5rem",
@@ -235,7 +280,7 @@ export default function Hero() {
                 fontFamily: "var(--font-mono)",
                 fontSize: "0.8rem",
                 color: "var(--text-muted)",
-                border: "0.5px solid #333",
+                border: "0.5px solid rgba(61,221,170,0.28)",
                 borderRadius: "4px",
                 padding: "0.625rem 1.25rem",
                 textDecoration: "none",
@@ -243,11 +288,11 @@ export default function Hero() {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.color = "var(--text-primary)";
-                e.currentTarget.style.borderColor = "#555";
+                e.currentTarget.style.borderColor = "rgba(61,221,170,0.55)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.color = "var(--text-muted)";
-                e.currentTarget.style.borderColor = "#333";
+                e.currentTarget.style.borderColor = "rgba(61,221,170,0.28)";
               }}
             >
               hello@unraven.co →

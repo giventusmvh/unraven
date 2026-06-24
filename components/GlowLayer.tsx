@@ -19,7 +19,7 @@ export default function GlowLayer() {
           transform: 'translate(-50%, -50%)',
           width: '70vw',
           height: '70vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.18) 0%, transparent 65%)',
+          background: 'radial-gradient(circle, rgba(61,221,170,0.18) 0%, transparent 65%)',
           borderRadius: '50%',
         }}
       />
@@ -31,7 +31,7 @@ export default function GlowLayer() {
           right: '-12%',
           width: '65vw',
           height: '65vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.14) 0%, transparent 68%)',
+          background: 'radial-gradient(circle, rgba(61,221,170,0.14) 0%, transparent 68%)',
           borderRadius: '50%',
           animation: 'float 12s ease-in-out infinite',
         }}
@@ -44,7 +44,7 @@ export default function GlowLayer() {
           left: '-15%',
           width: '70vw',
           height: '70vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.09) 0%, transparent 65%)',
+          background: 'radial-gradient(circle, rgba(61,221,170,0.09) 0%, transparent 65%)',
           borderRadius: '50%',
         }}
       />
@@ -56,7 +56,7 @@ export default function GlowLayer() {
           left: '15%',
           width: '50vw',
           height: '50vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.07) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(61,221,170,0.07) 0%, transparent 70%)',
           borderRadius: '50%',
         }}
       />
