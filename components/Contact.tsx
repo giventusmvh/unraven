@@ -150,34 +150,6 @@ export default function Contact() {
         width: '100%',
       }}
     >
-      {/* Background glow orbs */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-5%',
-          right: '-8%',
-          width: 'clamp(320px, 55vw, 700px)',
-          height: 'clamp(320px, 55vw, 700px)',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.09) 0%, transparent 65%)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          bottom: '-10%',
-          left: '-6%',
-          width: 'clamp(260px, 40vw, 520px)',
-          height: 'clamp(260px, 40vw, 520px)',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.055) 0%, transparent 65%)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-        }}
-      />
-
       <div
         style={{
           maxWidth: '860px',
