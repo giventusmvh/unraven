@@ -1,5 +1,6 @@
 import GridBackground from '@/components/GridBackground';
 import GlowLayer from '@/components/GlowLayer';
+import DraggableLogo from '@/components/DraggableLogo';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Marquee from '@/components/Marquee';
@@ -16,6 +17,7 @@ export default function Home() {
     <>
       <GridBackground />
       <GlowLayer />
+      <DraggableLogo />
       <Navbar />
       <main style={{ position: 'relative', zIndex: 10 }}>
         <Hero />

@@ -42,71 +42,16 @@ export default function GridBackground() {
   }, []);
 
   return (
-    <div
-      aria-hidden="true"
+    <canvas
+      ref={canvasRef}
       style={{
         position: 'fixed',
         inset: 0,
+        width: '100%',
+        height: '100%',
         zIndex: 0,
         pointerEvents: 'none',
-        overflow: 'hidden',
       }}
-    >
-      <canvas
-        ref={canvasRef}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      />
-
-      {/* Center-hero anchor — stable, primary atmosphere */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '70vw',
-          height: '70vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.18) 0%, transparent 65%)',
-          borderRadius: '50%',
-        }}
-      />
-      {/* Top-right floating orb */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '-15%',
-          right: '-12%',
-          width: '65vw',
-          height: '65vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.14) 0%, transparent 68%)',
-          borderRadius: '50%',
-          animation: 'float 12s ease-in-out infinite',
-        }}
-      />
-      {/* Bottom-left orb */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '-20%',
-          left: '-15%',
-          width: '70vw',
-          height: '70vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.09) 0%, transparent 65%)',
-          borderRadius: '50%',
-        }}
-      />
-      {/* Mid-page fill — ambient for mid-section content */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '55%',
-          left: '15%',
-          width: '50vw',
-          height: '50vw',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.07) 0%, transparent 70%)',
-          borderRadius: '50%',
-        }}
-      />
-    </div>
+    />
   );
 }
