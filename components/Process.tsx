@@ -428,11 +428,12 @@ export default function Process() {
                 </span>
               </div>
 
-              {/* SVG area — fades when step changes */}
+              {/* SVG area — re-mounts on step change, triggering vizReveal animation */}
               <div
+                key={activeStep}
+                className="viz-reveal"
                 style={{
                   padding: '1.5rem',
-                  transition: 'opacity 0.4s ease',
                   background: 'rgba(255,255,255,0.01)',
                 }}
               >

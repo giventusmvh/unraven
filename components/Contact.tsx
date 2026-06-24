@@ -1,78 +1,192 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useReveal } from '@/hooks/useReveal';
+
+const CONTACT_OPTIONS = [
+  {
+    label: 'EMAIL US',
+    value: 'hello@unraven.co',
+    href: 'mailto:hello@unraven.co',
+    desc: 'Direct line to our team. Best for project briefs and detailed enquiries.',
+    icon: '↗',
+    external: false,
+  },
+  {
+    label: 'SCHEDULE A CALL',
+    value: 'Book 30 minutes',
+    href: '#',
+    desc: "Pick a time that works for you. We'll come prepared.",
+    icon: '◎',
+    external: false,
+  },
+  {
+    label: 'LINKEDIN',
+    value: 'Unraven & Co.',
+    href: 'https://linkedin.com/company/unraven',
+    desc: 'Follow our work, case studies, and engineering insights.',
+    icon: '⟡',
+    external: true,
+  },
+] as const;
+
+function ContactCard({
+  label,
+  value,
+  href,
+  desc,
+  icon,
+  external,
+}: typeof CONTACT_OPTIONS[number]) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <a
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.85rem',
+        padding: '1.75rem',
+        border: `0.5px solid ${hovered ? 'rgba(93,202,165,0.45)' : 'var(--hairline)'}`,
+        borderRadius: '6px',
+        background: hovered ? 'rgba(93,202,165,0.04)' : 'rgba(255,255,255,0.02)',
+        textDecoration: 'none',
+        transition: 'border-color 0.3s ease, background 0.3s ease',
+        position: 'relative',
+        overflow: 'hidden',
+        textAlign: 'left',
+        cursor: 'pointer',
+      }}
+    >
+      {/* Top accent line on hover */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background: hovered
+            ? 'linear-gradient(90deg, transparent, rgba(93,202,165,0.65), transparent)'
+            : 'transparent',
+          transition: 'background 0.3s ease',
+        }}
+      />
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.6rem',
+            color: 'var(--accent)',
+            letterSpacing: '0.2em',
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            color: hovered ? 'var(--accent)' : 'rgba(255,255,255,0.2)',
+            transition: 'color 0.3s ease',
+            fontSize: '1.1rem',
+            lineHeight: 1,
+          }}
+        >
+          {icon}
+        </span>
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-heading)',
+          fontSize: '1.05rem',
+          fontWeight: 600,
+          color: 'var(--text-primary)',
+          letterSpacing: '-0.01em',
+        }}
+      >
+        {value}
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-heading)',
+          fontSize: '0.82rem',
+          color: 'var(--text-muted)',
+          lineHeight: 1.6,
+        }}
+      >
+        {desc}
+      </div>
+    </a>
+  );
+}
 
 export default function Contact() {
   const headlineRef = useReveal<HTMLDivElement>();
-  const emailRef = useReveal<HTMLDivElement>();
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const [revealed, setRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setRevealed(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+  const cardsRef = useReveal<HTMLDivElement>();
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
       style={{
         position: 'relative',
         zIndex: 10,
-        padding: '7rem 2.5rem',
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
         borderTop: '0.5px solid var(--hairline)',
-        maxWidth: '1100px',
-        margin: '0 auto',
-        width: '100%',
         overflow: 'hidden',
+        padding: '7rem 2.5rem',
+        width: '100%',
       }}
     >
-      {/* Curtain reveal — slides upward on section entry */}
+      {/* Background glow orbs */}
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
-          inset: 0,
-          zIndex: 3,
-          background: 'linear-gradient(to top, var(--bg) 85%, rgba(14,14,14,0.6) 100%)',
-          transform: revealed ? 'translateY(-100%)' : 'translateY(0)',
-          transition: 'transform 1.4s cubic-bezier(0.76, 0, 0.24, 1)',
-          pointerEvents: revealed ? 'none' : 'auto',
+          top: '-5%',
+          right: '-8%',
+          width: 'clamp(320px, 55vw, 700px)',
+          height: 'clamp(320px, 55vw, 700px)',
+          background: 'radial-gradient(circle, rgba(93,202,165,0.09) 0%, transparent 65%)',
+          borderRadius: '50%',
+          pointerEvents: 'none',
         }}
-      >
-        {/* Teal sweep line at bottom edge of curtain */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: '1px',
-            background: 'linear-gradient(90deg, transparent, var(--accent), transparent)',
-          }}
-        />
-      </div>
+      />
       <div
-        className="two-col"
+        aria-hidden="true"
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          gap: '4rem',
+          position: 'absolute',
+          bottom: '-10%',
+          left: '-6%',
+          width: 'clamp(260px, 40vw, 520px)',
+          height: 'clamp(260px, 40vw, 520px)',
+          background: 'radial-gradient(circle, rgba(93,202,165,0.055) 0%, transparent 65%)',
+          borderRadius: '50%',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div
+        style={{
+          maxWidth: '860px',
+          width: '100%',
+          margin: '0 auto',
+          textAlign: 'center',
         }}
       >
+        {/* Headline block */}
         <div ref={headlineRef} className="reveal-up">
           <div
             className="section-label"
@@ -89,42 +203,44 @@ export default function Contact() {
             className="grad-text"
             style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(2rem, 4vw, 3.25rem)',
+              fontSize: 'clamp(2.5rem, 6vw, 5rem)',
               fontWeight: 700,
               letterSpacing: '-0.03em',
               lineHeight: 1.1,
+              marginBottom: '1.25rem',
             }}
           >
-            Let&apos;s build
-            <br />
-            something.
+            Let&apos;s build something.
           </h2>
+          <p
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontSize: '1rem',
+              color: 'var(--text-muted)',
+              lineHeight: 1.75,
+              maxWidth: '440px',
+              margin: '0 auto 3.5rem',
+            }}
+          >
+            Whether it&apos;s a product idea, a technical challenge, or a partnership — we&apos;d love to hear from you.
+          </p>
         </div>
 
-        <div
-          ref={emailRef}
-          className="reveal-up delay-2"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.75rem',
-            alignItems: 'flex-end',
-          }}
-        >
-          <a
-            href="mailto:hello@unraven.co"
+        {/* Contact options */}
+        <div ref={cardsRef} className="reveal-up delay-2">
+          <div
+            className="contact-grid"
             style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.95rem',
-              color: 'var(--accent)',
-              textDecoration: 'none',
-              transition: 'opacity 0.2s ease',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '1rem',
+              marginBottom: '2rem',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.7')}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
           >
-            hello@unraven.co
-          </a>
+            {CONTACT_OPTIONS.map((opt) => (
+              <ContactCard key={opt.label} {...opt} />
+            ))}
+          </div>
           <div
             style={{
               fontFamily: 'var(--font-mono)',
