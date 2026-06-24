@@ -1,16 +1,78 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
-const NAV_LINKS = ['Work', 'Services', 'About'] as const;
+const NAV_LINKS = [
+  { label: 'Services', href: '#services' },
+  { label: 'Process', href: '#process' },
+  { label: 'Work',     href: '#work' },
+  { label: 'About',   href: '#about' },
+] as const;
+
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%';
+
+function GlitchLink({ label, href }: { label: string; href: string }) {
+  const [display, setDisplay] = useState(label);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  function scramble() {
+    let frame = 0;
+    const total = 12;
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      frame++;
+      setDisplay(
+        label
+          .split('')
+          .map((char, i) => {
+            if (char === ' ') return ' ';
+            if (i < (frame / total) * label.length) return char;
+            return CHARS[Math.floor(Math.random() * CHARS.length)];
+          })
+          .join('')
+      );
+      if (frame >= total) {
+        clearInterval(timerRef.current!);
+        timerRef.current = null;
+        setDisplay(label);
+      }
+    }, 30);
+  }
+
+  function reset() {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+    setDisplay(label);
+  }
+
+  return (
+    <a
+      href={href}
+      onMouseEnter={scramble}
+      onMouseLeave={reset}
+      style={{
+        fontFamily: 'var(--font-mono)',
+        fontSize: '0.8rem',
+        letterSpacing: '0.04em',
+        color: 'var(--text-primary)',
+        textDecoration: 'none',
+        display: 'inline-block',
+        minWidth: `${label.length}ch`,
+      }}
+    >
+      {display}
+    </a>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const handler = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
   }, []);
 
   return (
@@ -21,74 +83,57 @@ export default function Navbar() {
         left: 0,
         right: 0,
         zIndex: 100,
-        height: '64px',
+        height: '60px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 2.5rem',
-        backgroundColor: scrolled ? 'rgba(14,14,14,0.88)' : 'rgba(14,14,14,0.85)',
-        backdropFilter: scrolled ? 'blur(14px)' : 'blur(12px)',
-        WebkitBackdropFilter: scrolled ? 'blur(14px)' : 'blur(12px)',
-        borderBottom: scrolled ? '0.5px solid #1A1A1A' : '0.5px solid transparent',
-        transition: 'background-color 0.3s ease, border-color 0.3s ease',
+        background: scrolled ? 'rgba(14,14,14,0.88)' : 'transparent',
+        backdropFilter: scrolled ? 'blur(14px)' : 'none',
+        WebkitBackdropFilter: scrolled ? 'blur(14px)' : 'none',
+        borderBottom: scrolled ? '0.5px solid var(--hairline)' : '0.5px solid transparent',
+        transition: 'background 0.3s ease, border-color 0.3s ease',
       }}
     >
-      <a
-        href="#"
-        style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
-      >
+      {/* Logo icon */}
+      <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
         <Image
-          src="/logo-text-white.png"
-          alt="Unraven & Co."
-          width={180}
-          height={40}
-          style={{ height: '28px', width: 'auto' }}
+          src="/logo-white.png"
+          alt="Unraven"
+          width={36}
+          height={36}
+          style={{ height: '30px', width: 'auto' }}
           priority
         />
-      </a>
+      </Link>
 
-      <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-        {NAV_LINKS.map((link) => (
-          <a
-            key={link}
-            href={`#${link.toLowerCase()}`}
-            style={{
-              fontFamily: 'var(--font-heading)',
-              fontSize: '0.875rem',
-              color: 'var(--text-muted)',
-              textDecoration: 'none',
-              transition: 'color 0.2s ease',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#E8E6E0')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
-          >
-            {link}
-          </a>
+      {/* Centre nav links with glitch */}
+      <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+        {NAV_LINKS.map(({ label, href }) => (
+          <GlitchLink key={label} label={label} href={href} />
         ))}
-        <a
-          href="#contact"
-          style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: '0.875rem',
-            color: 'var(--accent)',
-            border: '0.5px solid var(--accent)',
-            borderRadius: '4px',
-            padding: '0.375rem 0.875rem',
-            textDecoration: 'none',
-            transition: 'background-color 0.2s ease, color 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'var(--accent)';
-            e.currentTarget.style.color = '#0E0E0E';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'var(--accent)';
-          }}
-        >
-          Get in touch →
-        </a>
       </div>
+
+      {/* CTA */}
+      <a
+        href="#contact"
+        style={{
+          fontFamily: 'var(--font-heading)',
+          fontSize: '0.85rem',
+          fontWeight: 600,
+          color: '#0E0E0E',
+          background: 'var(--text-primary)',
+          borderRadius: '6px',
+          padding: '0.5rem 1.25rem',
+          textDecoration: 'none',
+          letterSpacing: '-0.01em',
+          transition: 'opacity 0.2s ease',
+        }}
+        onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
+        onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+      >
+        Get in Touch
+      </a>
     </nav>
   );
 }
