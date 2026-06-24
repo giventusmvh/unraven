@@ -4,9 +4,8 @@ import Image from 'next/image';
 
 type Phase = 'idle' | 'dragging' | 'momentum';
 
-const SIZE = 240;
+const SIZE = 500;
 const FRICTION = 0.91;
-const ROT_FRICTION = 0.93;
 const MIN_VEL = 0.25;
 
 export default function DraggableLogo() {
@@ -17,8 +16,6 @@ export default function DraggableLogo() {
 
   const posRef = useRef({ x: 0, y: 0 });
   const velRef = useRef({ x: 0, y: 0 });
-  const rotRef = useRef(0);
-  const rotVelRef = useRef(0);
   const prevMouseRef = useRef({ x: 0, y: 0, t: 0 });
   const dragOffsetRef = useRef({ dx: 0, dy: 0 });
   const rafRef = useRef<number | null>(null);
@@ -28,10 +25,10 @@ export default function DraggableLogo() {
     setPhase(p);
   }
 
-  function applyTransform(x: number, y: number, rot: number, scale = 1) {
+  function applyTransform(x: number, y: number, scale = 1) {
     if (!elRef.current) return;
     elRef.current.style.transform =
-      `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale})`;
+      `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale})`;
   }
 
   function cancelRaf() {
@@ -52,9 +49,8 @@ export default function DraggableLogo() {
 
       const x = base.x + Math.sin(t * 0.45) * 10 + Math.sin(t * 0.17) * 4;
       const y = base.y + Math.sin(t * 0.32) * 14 + Math.cos(t * 0.21) * 5;
-      rotRef.current = Math.sin(t * 0.23) * 9 + Math.cos(t * 0.31) * 4;
       posRef.current = { x, y };
-      applyTransform(x, y, rotRef.current);
+      applyTransform(x, y);
       rafRef.current = requestAnimationFrame(tick);
     }
     rafRef.current = requestAnimationFrame(tick);
@@ -66,11 +62,9 @@ export default function DraggableLogo() {
 
       velRef.current.x *= FRICTION;
       velRef.current.y *= FRICTION;
-      rotVelRef.current *= ROT_FRICTION;
 
       posRef.current.x += velRef.current.x;
       posRef.current.y += velRef.current.y;
-      rotRef.current += rotVelRef.current;
 
       // Soft bounce off viewport edges
       const maxX = window.innerWidth - SIZE;
@@ -80,10 +74,10 @@ export default function DraggableLogo() {
       if (posRef.current.y < 0) { posRef.current.y = 0; velRef.current.y *= -0.45; }
       if (posRef.current.y > maxY) { posRef.current.y = maxY; velRef.current.y *= -0.45; }
 
-      applyTransform(posRef.current.x, posRef.current.y, rotRef.current);
+      applyTransform(posRef.current.x, posRef.current.y);
 
       const speed = Math.hypot(velRef.current.x, velRef.current.y);
-      if (speed < MIN_VEL && Math.abs(rotVelRef.current) < 0.08) {
+      if (speed < MIN_VEL) {
         setPhaseState('idle');
         startIdleLoop();
         return;
@@ -97,7 +91,7 @@ export default function DraggableLogo() {
     const x = window.innerWidth * 0.68 - SIZE / 2;
     const y = window.innerHeight * 0.35 - SIZE / 2;
     posRef.current = { x, y };
-    applyTransform(x, y, 0);
+    applyTransform(x, y);
     setReady(true);
     startIdleLoop();
     return cancelRaf;
@@ -114,7 +108,6 @@ export default function DraggableLogo() {
     };
     prevMouseRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
     velRef.current = { x: 0, y: 0 };
-    rotVelRef.current = 0;
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -131,8 +124,7 @@ export default function DraggableLogo() {
     const x = e.clientX - dragOffsetRef.current.dx;
     const y = e.clientY - dragOffsetRef.current.dy;
     posRef.current = { x, y };
-    rotRef.current *= 0.82; // settle rotation while held
-    applyTransform(x, y, rotRef.current, 1.07);
+    applyTransform(x, y, 1.07);
   }
 
   function onPointerUp() {
@@ -140,8 +132,6 @@ export default function DraggableLogo() {
     const cap = 38;
     velRef.current.x = Math.max(-cap, Math.min(cap, velRef.current.x));
     velRef.current.y = Math.max(-cap, Math.min(cap, velRef.current.y));
-    // Spin proportional to horizontal velocity
-    rotVelRef.current = velRef.current.x * 0.45;
     setPhaseState('momentum');
     startMomentumLoop();
   }
