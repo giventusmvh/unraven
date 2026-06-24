@@ -6,6 +6,7 @@ export default function DraggableLogo() {
   return (
     <div
       aria-hidden="true"
+      className="logo-float"
       style={{
         position: 'fixed',
         left: `calc(50% - ${SIZE / 2}px)`,
@@ -16,7 +17,6 @@ export default function DraggableLogo() {
         pointerEvents: 'none',
         userSelect: 'none',
         opacity: 0.07,
-        animation: 'logoFloat 9s ease-in-out infinite',
       }}
     >
       <Image

@@ -45,8 +45,12 @@ body {
 
 @keyframes logoFloat {
   0%, 100% { transform: translateY(0px); }
-  33%  { transform: translateY(-18px); }
-  66%  { transform: translateY(-8px); }
+  40%  { transform: translateY(-22px); }
+  70%  { transform: translateY(-10px); }
+}
+
+.logo-float {
+  animation: logoFloat 9s ease-in-out infinite;
 }
 
 @keyframes morphBlob {
