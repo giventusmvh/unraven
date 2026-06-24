@@ -215,8 +215,8 @@ const VIZS = [DiscoverViz, ArchitectViz, BuildViz, ShipViz] as const;
 export default function Process() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
-  // clipAmt: 100 = fully hidden (right-side clipped), 0 = fully revealed
-  const [clipAmt, setClipAmt] = useState(100);
+  // 0 = collapsed (T and B touching), 1 = fully open
+  const [expandProgress, setExpandProgress] = useState(0);
   const lenis = useLenisContext();
 
   // 180vh per step gives plenty of scroll room before advancing
@@ -239,7 +239,7 @@ export default function Process() {
       // Reveal completes over the first 35% of each step's scroll range
       const revealProgress = Math.min(stepFrac / 0.35, 1);
       setActiveStep(step);
-      setClipAmt(Math.round((1 - revealProgress) * 100));
+      setExpandProgress(revealProgress);
     };
     l.on('scroll', handler);
     return () => l.off('scroll', handler);
@@ -436,16 +436,18 @@ export default function Process() {
                 </span>
               </div>
 
-              {/* SVG area — clip-path wipes left→right as user scrolls into each step */}
+              {/* SVG area — accordion: maxHeight expands from 0 as user scrolls */}
               <div
                 style={{
-                  padding: '1.5rem',
+                  maxHeight: `${expandProgress * 320}px`,
+                  overflow: 'hidden',
+                  transition: 'max-height 0.06s linear',
                   background: 'rgba(255,255,255,0.01)',
-                  clipPath: `inset(${clipAmt / 2}% 0 ${clipAmt / 2}% 0)`,
-                  transition: 'clip-path 0.06s linear',
                 }}
               >
-                <VizComponent />
+                <div style={{ padding: '1.5rem' }}>
+                  <VizComponent />
+                </div>
               </div>
 
               {/* Card bottom bar */}
