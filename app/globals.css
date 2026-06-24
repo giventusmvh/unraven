@@ -4,7 +4,7 @@
   --bg: #0E0E0E;
   --accent: #5DCAA5;
   --text-primary: #F0EDE8;
-  --text-muted: #666;
+  --text-muted: rgba(240,237,232,0.6);
   --hairline: #1A1A1A;
   --font-heading: var(--font-space-grotesk), sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
@@ -41,6 +41,12 @@ body {
 @keyframes float {
   0%, 100% { transform: translateY(0px) scale(1); }
   50% { transform: translateY(-20px) scale(1.02); }
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  33%  { transform: translateY(-18px); }
+  66%  { transform: translateY(-8px); }
 }
 
 @keyframes morphBlob {
