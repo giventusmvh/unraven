@@ -10,8 +10,8 @@ export default function DraggableLogo() {
 
   useEffect(() => {
     setPos({
-      x: window.innerWidth * 0.68 - 60,
-      y: window.innerHeight * 0.38 - 60,
+      x: window.innerWidth * 0.68 - 100,
+      y: window.innerHeight * 0.35 - 100,
     });
     setReady(true);
   }, []);
@@ -42,9 +42,9 @@ export default function DraggableLogo() {
         position: 'fixed',
         left: pos.x,
         top: pos.y,
-        zIndex: 5,
-        width: 120,
-        height: 120,
+        zIndex: 20,
+        width: 200,
+        height: 200,
         cursor: dragging ? 'grabbing' : 'grab',
         userSelect: 'none',
         touchAction: 'none',
@@ -60,8 +60,8 @@ export default function DraggableLogo() {
       <Image
         src="/logo-white.png"
         alt="Unraven"
-        width={120}
-        height={120}
+        width={200}
+        height={200}
         style={{ width: '100%', height: '100%', objectFit: 'contain' }}
         draggable={false}
         priority
