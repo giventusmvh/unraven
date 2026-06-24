@@ -53,8 +53,8 @@ function GlitchLink({ label, href }: { label: string; href: string }) {
       onMouseLeave={reset}
       style={{
         fontFamily: 'var(--font-mono)',
-        fontSize: '0.8rem',
-        letterSpacing: '0.04em',
+        fontSize: '0.9rem',
+        letterSpacing: '0.03em',
         color: 'var(--text-primary)',
         textDecoration: 'none',
         display: 'inline-block',
@@ -84,12 +84,12 @@ export default function Navbar() {
         transform: 'translateX(-50%)',
         zIndex: 100,
         width: 'calc(100% - 3rem)',
-        maxWidth: '880px',
-        height: '52px',
+        maxWidth: '920px',
+        height: '62px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 1.25rem',
+        padding: '0 2rem',
         background: 'rgba(14,14,14,0.88)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
@@ -102,17 +102,17 @@ export default function Navbar() {
       {/* Logo + text */}
       <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
         <Image
-          src="/logo-text-white.png"
+          src="/white text logo.png"
           alt="Unraven & Co."
-          width={160}
-          height={36}
-          style={{ height: '26px', width: 'auto' }}
+          width={180}
+          height={40}
+          style={{ height: '28px', width: 'auto' }}
           priority
         />
       </Link>
 
       {/* Centre nav links with glitch */}
-      <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '2.5rem' }}>
+      <div className="nav-links" style={{ display: 'flex', alignItems: 'center', gap: '3rem' }}>
         {NAV_LINKS.map(({ label, href }) => (
           <GlitchLink key={label} label={label} href={href} />
         ))}
@@ -123,7 +123,7 @@ export default function Navbar() {
         href="#contact"
         style={{
           fontFamily: 'var(--font-heading)',
-          fontSize: '0.85rem',
+          fontSize: '0.9rem',
           fontWeight: 600,
           color: '#0E0E0E',
           background: 'var(--text-primary)',
