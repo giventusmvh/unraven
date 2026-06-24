@@ -18,13 +18,9 @@
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(93,202,165,0.06) 0%, transparent 55%);
+  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(93,202,165,0.06) 0%, #0E0E0E 55%);
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-heading);

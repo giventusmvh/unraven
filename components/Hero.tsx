@@ -170,7 +170,6 @@ export default function Hero() {
               color: 'var(--text-muted)',
               maxWidth: '480px',
               lineHeight: 1.7,
-              marginBottom: '2.5rem',
               margin: '0 auto 2.5rem',
             }}
           >

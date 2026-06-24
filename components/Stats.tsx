@@ -128,7 +128,7 @@ export default function Stats() {
               flexDirection: 'column',
               alignItems: 'center',
               borderLeft: i > 0 ? '0.5px solid var(--hairline)' : 'none',
-              padding: '1rem 2rem',
+              padding: '1rem 0',
             }}
           >
             <StatItem
