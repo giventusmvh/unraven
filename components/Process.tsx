@@ -295,8 +295,7 @@ export default function Process() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '1rem',
-                    opacity: i === activeStep ? 1 : 0.22,
-                    transition: 'opacity 0.5s ease',
+                    opacity: 1,
                   }}
                 >
                   <span
@@ -408,8 +407,8 @@ export default function Process() {
                   style={{
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.65rem',
-                    color: 'rgba(255,255,255,0.5)',
-                    border: '0.5px solid rgba(255,255,255,0.2)',
+                    color: 'var(--text-primary)',
+                    border: '0.5px solid rgba(255,255,255,0.4)',
                     padding: '0.15rem 0.4rem',
                     letterSpacing: '0.05em',
                   }}
@@ -421,7 +420,7 @@ export default function Process() {
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.65rem',
                     letterSpacing: '0.18em',
-                    color: 'rgba(255,255,255,0.65)',
+                    color: 'var(--text-primary)',
                   }}
                 >
                   {STEPS[activeStep].tag}
@@ -472,7 +471,7 @@ export default function Process() {
                   style={{
                     fontFamily: 'var(--font-mono)',
                     fontSize: '0.65rem',
-                    color: 'rgba(255,255,255,0.35)',
+                    color: 'var(--text-primary)',
                     letterSpacing: '0.05em',
                   }}
                 >

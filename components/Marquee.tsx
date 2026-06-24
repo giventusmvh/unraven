@@ -10,7 +10,7 @@ function MarqueeContent() {
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
-              color: 'rgba(240,237,232,0.35)',
+              color: 'rgba(240,237,232,1)',
               letterSpacing: '0.2em',
               textTransform: 'uppercase' as const,
             }}
