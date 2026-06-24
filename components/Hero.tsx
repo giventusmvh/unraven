@@ -35,6 +35,8 @@ export default function Hero() {
   const spotlightRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const pendingFocusRef = useRef<number>(DEFAULT_FOCUS);
   const lenis = useLenisContext();
 
   // Initial headline reveal
@@ -73,10 +75,20 @@ export default function Hero() {
     const el = headlineRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    setFocusPos(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
+    pendingFocusRef.current = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(() => {
+        setFocusPos(pendingFocusRef.current);
+        rafRef.current = null;
+      });
+    }
   }
 
   function onH1MouseLeave() {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     setFocusPos(DEFAULT_FOCUS);
   }
 
