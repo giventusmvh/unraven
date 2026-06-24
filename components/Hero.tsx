@@ -210,7 +210,7 @@ export default function Hero() {
                     key={i}
                     className="grad-text"
                     style={{
-                      display: "inline-block",
+                      display: "inline",
                       filter: `blur(${blur.toFixed(2)}px)`,
                       transition: "filter 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
