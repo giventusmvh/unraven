@@ -441,7 +441,7 @@ export default function Process() {
                 style={{
                   padding: '1.5rem',
                   background: 'rgba(255,255,255,0.01)',
-                  clipPath: `inset(0 ${clipAmt}% 0 0)`,
+                  clipPath: `inset(${clipAmt / 2}% 0 ${clipAmt / 2}% 0)`,
                   transition: 'clip-path 0.06s linear',
                 }}
               >
