@@ -9,7 +9,10 @@ const TYPE_SPEED = 100;
 const DELETE_SPEED = 60;
 const PAUSE_MS = 1800;
 
-const HEADLINE_WORDS = ["Unraveling"];
+const HEADLINE = "Unraveling";
+const HEADLINE_CHARS = HEADLINE.split("");
+// focusPos is 0–1 (fraction of word width). Default 0.5 = center clear.
+const DEFAULT_FOCUS = 0.5;
 
 const container = {
   hidden: {},
@@ -25,14 +28,23 @@ const item = {
   },
 };
 
+/** Returns blur amount (px) for character at normalised position charPos (0–1)
+ *  given the current focus position focusPos (0–1). */
+function charBlur(charPos: number, focusPos: number): number {
+  const dist = Math.abs(charPos - focusPos);
+  // Power curve: 0 at focus, ~6px at maximum distance from focus
+  return Math.pow(Math.min(dist * 2, 1), 1.6) * 6;
+}
+
 export default function Hero() {
   const [displayed, setDisplayed] = useState("");
   const [wordIdx, setWordIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [wordVisible, setWordVisible] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [focusPos, setFocusPos] = useState(DEFAULT_FOCUS);
   const spotlightRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
   const lenis = useLenisContext();
 
   // Typewriter loop
@@ -43,9 +55,11 @@ export default function Hero() {
       return () => clearTimeout(t);
     }
     if (deleting && displayed === "") {
-      setDeleting(false);
-      setWordIdx((i) => (i + 1) % WORDS.length);
-      return;
+      const t = setTimeout(() => {
+        setDeleting(false);
+        setWordIdx((i) => (i + 1) % WORDS.length);
+      }, 0);
+      return () => clearTimeout(t);
     }
     const speed = deleting ? DELETE_SPEED : TYPE_SPEED;
     const t = setTimeout(() => {
@@ -58,7 +72,7 @@ export default function Hero() {
     return () => clearTimeout(t);
   }, [displayed, deleting, wordIdx]);
 
-  // Word-by-word headline reveal
+  // Initial headline reveal
   useEffect(() => {
     const t = setTimeout(() => setWordVisible(true), 200);
     return () => clearTimeout(t);
@@ -77,24 +91,36 @@ export default function Hero() {
     return () => l.off("scroll", handler);
   }, [lenis]);
 
-  function onMouseMove(e: React.MouseEvent<HTMLElement>) {
+  function onSectionMouseMove(e: React.MouseEvent<HTMLElement>) {
     if (spotlightRef.current) {
       spotlightRef.current.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(93,202,165,0.06), transparent 70%)`;
     }
   }
 
-  function onMouseLeave() {
+  function onSectionMouseLeave() {
     if (spotlightRef.current) {
       spotlightRef.current.style.background = "transparent";
     }
-    setFocused(false);
+    setFocusPos(DEFAULT_FOCUS);
+  }
+
+  // Depth-of-field: track cursor X over the h1 to shift the clear zone
+  function onH1MouseMove(e: React.MouseEvent<HTMLHeadingElement>) {
+    const el = headlineRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    setFocusPos(Math.max(0, Math.min(1, x / rect.width)));
+  }
+
+  function onH1MouseLeave() {
+    setFocusPos(DEFAULT_FOCUS);
   }
 
   return (
     <section
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      onMouseEnter={() => setFocused(true)}
+      onMouseMove={onSectionMouseMove}
+      onMouseLeave={onSectionMouseLeave}
       style={{
         position: "relative",
         zIndex: 10,
@@ -112,27 +138,27 @@ export default function Hero() {
       <div
         aria-hidden="true"
         style={{
-          position: 'absolute',
-          width: 'clamp(250px, 35vw, 420px)',
-          height: 'clamp(250px, 35vw, 420px)',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.06) 0%, transparent 70%)',
-          top: '15%',
-          left: '8%',
-          animation: 'morphBlob 11s ease-in-out infinite',
-          pointerEvents: 'none',
+          position: "absolute",
+          width: "clamp(250px, 35vw, 420px)",
+          height: "clamp(250px, 35vw, 420px)",
+          background: "radial-gradient(circle, rgba(93,202,165,0.06) 0%, transparent 70%)",
+          top: "15%",
+          left: "8%",
+          animation: "morphBlob 11s ease-in-out infinite",
+          pointerEvents: "none",
         }}
       />
       <div
         aria-hidden="true"
         style={{
-          position: 'absolute',
-          width: 'clamp(200px, 28vw, 360px)',
-          height: 'clamp(200px, 28vw, 360px)',
-          background: 'radial-gradient(circle, rgba(93,202,165,0.04) 0%, transparent 70%)',
-          bottom: '18%',
-          right: '10%',
-          animation: 'morphBlob 14s ease-in-out infinite reverse',
-          pointerEvents: 'none',
+          position: "absolute",
+          width: "clamp(200px, 28vw, 360px)",
+          height: "clamp(200px, 28vw, 360px)",
+          background: "radial-gradient(circle, rgba(93,202,165,0.04) 0%, transparent 70%)",
+          bottom: "18%",
+          right: "10%",
+          animation: "morphBlob 14s ease-in-out infinite reverse",
+          pointerEvents: "none",
         }}
       />
 
@@ -159,8 +185,11 @@ export default function Hero() {
             alignItems: "center",
           }}
         >
-          {/* Word-by-word headline */}
+          {/* Depth-of-field headline */}
           <h1
+            ref={headlineRef}
+            onMouseMove={onH1MouseMove}
+            onMouseLeave={onH1MouseLeave}
             style={{
               fontFamily: "var(--font-heading)",
               fontSize: "clamp(4rem, 12vw, 10rem)",
@@ -168,29 +197,33 @@ export default function Hero() {
               lineHeight: 1.02,
               letterSpacing: "-0.04em",
               marginBottom: "5rem",
+              cursor: "default",
             }}
           >
-            {HEADLINE_WORDS.map((word, i) => (
-              <span
-                key={word}
-                className={`word grad-text${wordVisible ? " visible" : ""}`}
-                style={{
-                  transitionDelay: `${i * 80}ms`,
-                  filter: focused ? 'blur(0)' : 'blur(5px)',
-                  transition: 'opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-              >
-                {word}
-              </span>
-            ))}
+            {/* Reveal wrapper — handles initial opacity/translate animation */}
+            <span className={`word${wordVisible ? " visible" : ""}`}>
+              {HEADLINE_CHARS.map((char, i) => {
+                const charPos = i / (HEADLINE_CHARS.length - 1);
+                const blur = charBlur(charPos, focusPos);
+                return (
+                  <span
+                    key={i}
+                    className="grad-text"
+                    style={{
+                      display: "inline-block",
+                      filter: `blur(${blur.toFixed(2)}px)`,
+                      transition: "filter 0.45s cubic-bezier(0.16, 1, 0.3, 1)",
+                    }}
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
             <br />
             <span
               className="grad-text"
-              style={{
-                display: 'inline',
-                filter: focused ? 'blur(0)' : 'blur(4px)',
-                transition: 'filter 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
+              style={{ display: "inline" }}
             >
               {displayed}
             </span>
