@@ -79,30 +79,34 @@ export default function Navbar() {
     <nav
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
+        top: '14px',
+        left: '50%',
+        transform: 'translateX(-50%)',
         zIndex: 100,
-        height: '60px',
+        width: 'calc(100% - 3rem)',
+        maxWidth: '880px',
+        height: '52px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 2.5rem',
-        background: scrolled ? 'rgba(14,14,14,0.88)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(14px)' : 'none',
-        WebkitBackdropFilter: scrolled ? 'blur(14px)' : 'none',
-        borderBottom: scrolled ? '0.5px solid var(--hairline)' : '0.5px solid transparent',
-        transition: 'background 0.3s ease, border-color 0.3s ease',
+        padding: '0 1.25rem',
+        background: 'rgba(14,14,14,0.88)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: '0.5px solid rgba(255,255,255,0.08)',
+        borderRadius: '10px',
+        transition: 'box-shadow 0.3s ease',
+        boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.4)' : '0 2px 12px rgba(0,0,0,0.2)',
       }}
     >
-      {/* Logo icon */}
+      {/* Logo + text */}
       <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
         <Image
-          src="/logo-white.png"
-          alt="Unraven"
-          width={36}
+          src="/logo-text-white.png"
+          alt="Unraven & Co."
+          width={160}
           height={36}
-          style={{ height: '30px', width: 'auto' }}
+          style={{ height: '26px', width: 'auto' }}
           priority
         />
       </Link>
